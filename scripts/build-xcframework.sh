@@ -26,11 +26,14 @@ echo "==> Building host target (debug) for uniffi-bindgen..."
 cargo build -p bimifc-ffi
 
 # ── Build iOS targets (release) ────────────────────────────────────
+# `cargo rustc --crate-type staticlib`: only the static library, so LTO
+# runs (the crate also lists "lib" for apps that link it into their own
+# bridge crate, and Cargo skips LTO when an rlib is among the outputs).
 echo "==> Building aarch64-apple-ios (device, release)..."
-cargo build --release -p bimifc-ffi --target aarch64-apple-ios
+cargo rustc --release -p bimifc-ffi --lib --crate-type staticlib --target aarch64-apple-ios
 
 echo "==> Building aarch64-apple-ios-sim (simulator, release)..."
-cargo build --release -p bimifc-ffi --target aarch64-apple-ios-sim
+cargo rustc --release -p bimifc-ffi --lib --crate-type staticlib --target aarch64-apple-ios-sim
 
 # macOS carries the embedded Bevy viewer (feature `viewer`), so the Mac
 # app renders with the real bimifc viewer instead of a second SceneKit
@@ -43,10 +46,10 @@ if [[ "${VIEWER:-1}" != "0" ]]; then
 fi
 
 echo "==> Building aarch64-apple-darwin (macOS, release)..."
-cargo build --release -p bimifc-ffi --target aarch64-apple-darwin "${MACOS_FEATURES[@]}"
+cargo rustc --release -p bimifc-ffi --lib --crate-type staticlib --target aarch64-apple-darwin "${MACOS_FEATURES[@]}"
 
 echo "==> Building x86_64-apple-darwin (macOS, release)..."
-cargo build --release -p bimifc-ffi --target x86_64-apple-darwin "${MACOS_FEATURES[@]}"
+cargo rustc --release -p bimifc-ffi --lib --crate-type staticlib --target x86_64-apple-darwin "${MACOS_FEATURES[@]}"
 
 # ── Generate Swift bindings via uniffi-bindgen ──────────────────────
 echo "==> Generating Swift bindings..."

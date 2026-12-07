@@ -9,7 +9,12 @@ description = "UniFFI bindings for bimifc — for macOS/iOS Swift integration"
 
 [lib]
 name = "bimifc_ffi"
-crate-type = ["staticlib", "cdylib"]
+# "lib": an app's own bridge crate can hold this one in its static library
+# (one Rust standard library per app; RoomPlan Studio's roomplan-ffi). With
+# an rlib among the types Cargo skips LTO, so the release static libraries
+# are built with `cargo rustc --crate-type staticlib`
+# (scripts/build-xcframework.sh).
+crate-type = ["staticlib", "cdylib", "lib"]
 
 [[bin]]
 name = "uniffi-bindgen"
